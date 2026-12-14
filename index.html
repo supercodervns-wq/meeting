@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meeting Registration</title>
+<style>
+:root{--navy:#14213d;--blue:#2563eb;--bg:#f3f6fb;--text:#182235;--muted:#64748b}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}header{background:linear-gradient(120deg,#14213d,#2563eb);color:white;padding:28px 6%;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}header h1{margin:0;font-size:26px}header p{margin:7px 0 0;color:#dbeafe}.hero{max-width:1100px;margin:34px auto 20px;padding:0 20px}.hero h2{font-size:30px;margin:0 0 8px}.hero p{color:var(--muted);margin:0}.container{max-width:1100px;margin:0 auto 50px;padding:0 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}.panel{background:white;border-radius:16px;padding:26px;box-shadow:0 8px 28px #17255412}.panel h3{margin:0 0 20px;font-size:20px}.field{margin-bottom:16px}label{display:block;font-weight:600;font-size:14px;margin-bottom:7px}input,textarea{width:100%;padding:12px 13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;outline:none}input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2563eb18}textarea{min-height:85px;resize:vertical}.btn{border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer;background:var(--blue);color:white}.btn:hover{filter:brightness(.94)}.btn.secondary{background:#e8eefc;color:#1d4ed8}.actions{display:flex;gap:10px;flex-wrap:wrap}.member{border:1px solid #e2e8f0;border-radius:10px;padding:13px;margin:12px 0}.member strong{display:block;margin-bottom:5px}.member small{color:var(--muted);line-height:1.6}.empty{color:var(--muted);background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:22px;text-align:center}.count{color:var(--muted);font-size:13px;margin:-12px 0 14px}.notice{display:none;margin-top:12px;padding:10px;border-radius:8px;background:#dcfce7;color:#166534;font-size:14px}footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}@media(max-width:760px){.container{grid-template-columns:1fr}.hero h2{font-size:25px}header h1{font-size:22px}}
+</style></head>
+<body>
+<header><div><h1>Meeting Connect</h1><p>Meet people. Share skills. Build connections.</p></div><div>Meeting Registration Portal</div></header>
+<section class="hero"><h2>Register for the Meeting</h2><p>Fill in your details below to join the meeting and connect with other members.</p></section>
+<main class="container">
+<section class="panel"><h3>Participant Details</h3>
+<form id="registrationForm">
+<div class="field"><label for="name">Full Name *</label><input id="name" name="name" placeholder="Enter your full name" required maxlength="80"></div>
+<div class="field"><label for="contact">Contact Number *</label><input id="contact" name="contact" type="tel" placeholder="Enter your phone number" required maxlength="20"></div>
+<div class="field"><label for="address">Address *</label><textarea id="address" name="address" placeholder="Enter your address" required maxlength="300"></textarea></div>
+<div class="field"><label for="email">Email Address *</label><input id="email" name="email" type="email" placeholder="name@example.com" required maxlength="120"></div>
+<div class="field"><label for="skill">Skills *</label><input id="skill" name="skill" placeholder="e.g. Web Development, Design, Marketing" required maxlength="200"></div>
+<button class="btn" type="submit">Submit Registration</button><div class="notice" id="notice" role="status">Registration saved successfully!</div>
+</form></section>
+<section class="panel"><h3>Registered Members</h3><p class="count" id="count">0 members registered</p><div id="members"><div class="empty">No registrations yet. Be the first to register!</div></div><div class="actions"><button class="btn secondary" id="exportBtn" type="button">Export CSV</button><button class="btn secondary" id="clearBtn" type="button">Clear All</button></div></section>
+</main><footer>Meeting Connect · Registration details are saved in this browser on this device.</footer>
+<script>
+const KEY='meetingConnectRegistrations';const form=document.getElementById('registrationForm');const members=document.getElementById('members');const count=document.getElementById('count');
+function getData(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function render(){const data=getData();count.textContent=`${data.length} ${data.length===1?'member':'members'} registered`;if(!data.length){members.innerHTML='<div class="empty">No registrations yet. Be the first to register!</div>';return}members.innerHTML='';data.forEach((m,i)=>{const card=document.createElement('div');card.className='member';const name=document.createElement('strong');name.textContent=`${i+1}. ${m.name}`;const details=document.createElement('small');details.textContent=`Contact: ${m.contact} · Email: ${m.email}\nAddress: ${m.address}\nSkills: ${m.skill}`;details.style.whiteSpace='pre-line';card.append(name,details);members.append(card)})}
+form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const m=Object.fromEntries(new FormData(form).entries());const data=getData();data.push(m);localStorage.setItem(KEY,JSON.stringify(data));form.reset();render();const n=document.getElementById('notice');n.style.display='block';setTimeout(()=>n.style.display='none',3000)});
+document.getElementById('exportBtn').addEventListener('click',()=>{const data=getData();if(!data.length){alert('There are no registrations to export.');return}const cols=['name','contact','address','email','skill'];const csv=[cols.join(','),...data.map(row=>cols.map(k=>'"'+String(row[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='meeting_registrations.csv';a.click();URL.revokeObjectURL(url)});
+document.getElementById('clearBtn').addEventListener('click',()=>{if(confirm('Delete all registrations saved in this browser?')){localStorage.removeItem(KEY);render()}});render();
+</script></body></html>
